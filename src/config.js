@@ -7,11 +7,6 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-function parseBool(value, fallback) {
-  if (value === undefined || value === null || value === '') return fallback;
-  return ['1', 'true', 'yes', 'on', 'evet', 'aktif'].includes(String(value).trim().toLowerCase());
-}
-
 function parseNumber(value, fallback, { min, max } = {}) {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
@@ -21,40 +16,40 @@ function parseNumber(value, fallback, { min, max } = {}) {
 }
 
 function parseList(value) {
-  if (!value) return [];
-  return String(value)
+  return String(value || '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
 }
+
+function unique(values) {
+  return [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))];
+}
+
+const defaultAdminIds = [
+  '382572937187819523',
+  '1213669166922334228',
+  '905510931709165639'
+];
 
 export const config = Object.freeze({
   rootDir,
   token: process.env.DISCORD_TOKEN || process.env.BOT_TOKEN || '',
   guildId: process.env.GUILD_ID || '',
   voiceChannelId: process.env.VOICE_CHANNEL_ID || '1364705606191022204',
-  logChannelId: process.env.LOG_CHANNEL_ID || '',
-  adminRoleIds: parseList(process.env.ADMIN_ROLE_IDS || process.env.ADMIN_ROLE_ID),
-  loudRmsThreshold: parseNumber(process.env.LOUD_RMS_THRESHOLD, 0.18, { min: 0.01, max: 1 }),
-  loudDurationMs: parseNumber(process.env.LOUD_DURATION_MS, 2500, { min: 250, max: 30000 }),
-  loudWarnMs: parseNumber(process.env.LOUD_WARN_MS, 1200, { min: 0, max: 30000 }),
-  loudResetRatio: parseNumber(process.env.LOUD_RESET_RATIO, 0.72, { min: 0.1, max: 0.95 }),
-  muteCooldownMs: parseNumber(process.env.MUTE_COOLDOWN_MS, 120000, { min: 1000 }),
+  logChannelId: process.env.LOG_CHANNEL_ID || process.env.ADMIN_LOG_CHANNEL_ID || '1504565309338812677',
+  adminIds: unique([...defaultAdminIds, ...parseList(process.env.ADMIN_IDS || process.env.MODERATOR_IDS)]),
   voiceJoinTimeoutMs: parseNumber(process.env.VOICE_JOIN_TIMEOUT_MS, 45000, { min: 5000, max: 120000 }),
-  voiceDebug: parseBool(process.env.VOICE_DEBUG, true),
-  autoUnmuteAfterMs: parseNumber(process.env.AUTO_UNMUTE_AFTER_MS, 0, { min: 0 }),
-  recordingEnabled: parseBool(process.env.RECORDING_ENABLED, true),
-  maxRecordingMinutes: parseNumber(process.env.MAX_RECORDING_MINUTES, 10, { min: 1, max: 10 }),
-  maxDiscordUploadBytes: parseNumber(process.env.MAX_DISCORD_UPLOAD_MB, 24, { min: 1, max: 200 }) * 1024 * 1024,
-  dataDir: path.resolve(rootDir, 'data'),
-  logsDir: path.resolve(rootDir, 'logs'),
-  recordingsDir: path.resolve(rootDir, 'recordings')
+  reconnectDelayMs: parseNumber(process.env.RECONNECT_DELAY_MS, 10000, { min: 1000, max: 120000 }),
+  watchdogIntervalMs: parseNumber(process.env.WATCHDOG_INTERVAL_MS, 30000, { min: 5000, max: 300000 }),
+  logCooldownMs: parseNumber(process.env.LOG_COOLDOWN_MS, 60000, { min: 10000, max: 600000 }),
+  selfDeaf: String(process.env.SELF_DEAF || 'true').toLowerCase() !== 'false',
+  selfMute: String(process.env.SELF_MUTE || 'true').toLowerCase() !== 'false'
 });
 
 export function getMissingConfig() {
   const missing = [];
   if (!config.token) missing.push('DISCORD_TOKEN');
-  if (!config.guildId) missing.push('GUILD_ID');
   if (!config.voiceChannelId) missing.push('VOICE_CHANNEL_ID');
   return missing;
 }

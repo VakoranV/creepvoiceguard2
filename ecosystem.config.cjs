@@ -7,10 +7,11 @@ module.exports = {
       interpreter: 'node',
       watch: false,
       autorestart: true,
-      restart_delay: 5000,
-      max_restarts: 50,
+      restart_delay: 3000,
+      max_restarts: 999,
       min_uptime: '10s',
-      max_memory_restart: '750M',
+      max_memory_restart: '350M',
+      kill_timeout: 5000,
       env: {
         NODE_ENV: 'production'
       },

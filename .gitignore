@@ -1,6 +1,7 @@
 node_modules/
 .env
-data/settings.json
+data/
+logs/*.log
 logs/*.jsonl
-recordings/*.wav
+recordings/
 npm-debug.log*
