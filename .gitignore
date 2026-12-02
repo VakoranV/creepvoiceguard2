@@ -5,3 +5,5 @@ logs/*.log
 logs/*.jsonl
 recordings/
 npm-debug.log*
+.env.*
+!.env.example
